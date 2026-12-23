@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<title>Etch Portrait Studio</title>
+<link href="https://fonts.googleapis.com/css2?family=Karla:wght@400;500;700&family=Cormorant+Garamond:wght@600;700&display=swap" rel="stylesheet">
+<style>
+:root{--cream:#F7F3EC;--paper:#fffdf9;--navy:#1A2C4E;--brass:#8B6F3F;--line:#d9d0bf;--dim:#5e6576;--stage:#24272b;--bad:#a32d1c}
+*{box-sizing:border-box}html,body{height:100%}body{margin:0;background:var(--cream);color:var(--navy);font:15px/1.4 Karla,system-ui,"Segoe UI",sans-serif;display:grid;grid-template:auto 1fr/300px minmax(0,1fr) 316px}
+header{grid-column:1/-1;background:var(--navy);color:var(--cream);display:flex;align-items:center;gap:18px;padding:9px 18px}
+h1{font:700 25px/1 "Cormorant Garamond",Georgia,serif;margin:0;white-space:nowrap}
+#status{flex:1;margin:0;min-width:0;white-space:pre-line;overflow-wrap:anywhere}#status.err{color:#ffb9a8}#spent{white-space:nowrap}
+aside{overflow:auto;padding:16px 18px 28px;border-right:1px solid var(--line)}aside.r{border:0;border-left:1px solid var(--line)}
+h2{font-size:16px;margin:20px 0 8px}h2:first-child{margin-top:0}
+label,.lab{display:block;font-weight:500;margin:10px 0 4px}small{color:var(--dim);display:block;font-size:13px;margin-top:4px}
+input,select,textarea,button{font:inherit;color:inherit}
+input:not([type=range],[type=checkbox],[type=file]),select,textarea{width:100%;background:var(--paper);border:1px solid #b9ae98;border-radius:5px;padding:7px 8px}
+textarea{resize:vertical}input[type=range]{width:100%;accent-color:var(--navy);margin:2px 0}input[type=checkbox]{accent-color:var(--navy);margin:0 7px 0 0;width:16px;height:16px;vertical-align:-3px}
+button,.btn{cursor:pointer;background:var(--paper);border:1px solid #b9ae98;border-radius:5px;padding:7px 11px;font-weight:500;text-align:center}
+button:hover,.btn:hover{border-color:var(--navy)}button[aria-pressed=true]{background:var(--navy);color:var(--cream);border-color:var(--navy)}
+button:disabled{opacity:.45;cursor:default}.go{width:100%;background:var(--navy);color:var(--cream);border-color:var(--navy);font-weight:700;padding:12px;margin-top:14px}
+:focus-visible,.btn:focus-within{outline:3px solid var(--brass);outline-offset:1px}
+.vh{position:absolute;width:1px;height:1px;opacity:0;overflow:hidden}
+.btn{display:block;margin:0}.two{display:grid;grid-template-columns:1fr 1fr;gap:8px}.three{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
+.thumbs{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}.thumbs>div{position:relative}.thumbs img{width:60px;height:72px;object-fit:cover;border-radius:4px;display:block}
+.thumbs button{position:absolute;right:2px;top:2px;padding:0;width:24px;height:24px;line-height:1}
+.tiles{display:grid;grid-template-columns:1fr 1fr;gap:8px}.tiles button{padding:5px 5px 7px;font-size:14px}.tiles canvas{width:100%;display:block;border-radius:3px;margin-bottom:5px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}.chips button{padding:5px 9px;font-size:14px}
+main{background:var(--stage);color:#eee;display:flex;flex-direction:column;min-width:0;min-height:0}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:10px 14px}.bar button,.bar .btn{background:#33383e;color:#f1eee8;border-color:#555c65}.bar button[aria-pressed=true]{background:var(--cream);color:var(--navy)}
+.bar label{margin:0;display:flex;align-items:center;gap:8px}.bar input[type=range]{width:110px;accent-color:#d9b978}.sp{flex:1}
+#panes{flex:1;min-height:0;display:flex;gap:12px;padding:0 14px 12px}#panes>div{flex:1;min-width:0;overflow:auto;display:flex;position:relative}
+#panes img,#panes canvas{margin:auto;display:block;flex:none}#stage{touch-action:none;cursor:grab}#stage.heal{cursor:crosshair}
+#empty{margin:auto;max-width:360px;text-align:center;color:#c9c9c6}#ring{position:fixed;border:2px solid #ffce73;border-radius:50%;pointer-events:none;z-index:5;transform:translate(-50%,-50%)}
+#vers{display:flex;gap:8px;overflow:auto;padding:0 14px 12px}#vers button{flex:none;background:#33383e;border:2px solid transparent;color:#eee;padding:4px;font-size:13px}#vers button[aria-pressed=true]{border-color:#d9b978;background:#33383e}#vers img{height:74px;display:block;margin:0 auto 2px}
+[hidden]{display:none!important}
+#tabs{display:none}
+@media(max-width:1000px){html,body{height:auto}body{display:block;padding-bottom:calc(72px + env(safe-area-inset-bottom))}
+header{position:sticky;top:0;z-index:4;flex-wrap:wrap;gap:4px 12px;padding:calc(8px + env(safe-area-inset-top)) 16px 8px}h1{font-size:21px;flex:1}#status{order:3;flex-basis:100%;font-size:15px}
+aside,aside.r{border:0;overflow:visible;padding:16px}input:not([type=range],[type=checkbox]),select,textarea{font-size:16px!important}button,.btn,summary{min-height:44px}.btn,summary{display:flex;align-items:center;justify-content:center}summary{justify-content:flex-start;cursor:pointer}.chips button{min-width:52px}input[type=range]{height:32px}input[type=checkbox]{width:22px;height:22px;vertical-align:-6px}
+#tabs{position:fixed;inset:auto 0 0;z-index:6;display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;background:var(--navy);padding:10px 14px calc(10px + env(safe-area-inset-bottom))}#tabs button{background:transparent;color:var(--cream);border-color:#5b6b8c;font-weight:700;min-height:48px}#tabs button[aria-pressed=true]{background:var(--cream);color:var(--navy)}
+body[data-tab=photo] main,body[data-tab=photo] aside.r,body[data-tab=result] aside,body[data-tab=adjust] aside:not(.r),body[data-tab=adjust] .bar,body[data-tab=adjust] #vers,body[data-tab=adjust] #pO{display:none}
+main{display:block;min-height:0}#panes{display:flex;flex-direction:column-reverse;padding:0 12px 12px}#panes>div{flex:none;height:58vh;height:58svh}body[data-tab=result] main{min-height:80vh}body[data-tab=result] #stage:not(.heal){touch-action:pan-y}
+body[data-tab=adjust] main{position:sticky;top:var(--hd,60px);z-index:3}body[data-tab=adjust] #panes{padding:8px}body[data-tab=adjust] #panes>div{height:36vh;height:36svh}.sp{display:none}.bar input[type=range]{width:96px}#ring{display:none}}
+</style></head><body data-tab="photo">
+<header><h1>Etch Portrait Studio</h1><p id="status" role="status">Add a photo to start.</p><span id="spent"></span></header>
+
+<aside>
+<h2>Photo</h2>
+<label class="btn"><input class="vh" id="photo" type="file" accept="image/*" multiple>Add customer photo</label>
+<div class="thumbs" id="photos"></div><small>Add up to 4 to combine people into one portrait.</small>
+<span class="lab">Background</span><div class="two" id="bgmode"><button data-v="remove">Remove</button><button data-v="leave">Leave</button></div>
+<span class="lab">Framing</span><div class="two" id="frame"><button data-v="head">Head, shoulders</button><button data-v="full">As in photo</button></div>
+<label for="note">Instructions or fixes</label><textarea id="note" rows="4" placeholder="Remove the kid. Eyes are light blue."></textarea>
+<small>Optional. Glasses, jewelry, flowers and hair are found in the photo automatically.</small>
+<button class="go" id="go">Generate portrait</button>
+<small id="found" hidden></small>
+<label class="btn" style="margin-top:12px"><input class="vh" id="open" type="file" accept="image/*">Open a finished image instead</label><small>Free. Halo, size, tone and touch-up work on any image.</small>
+<details id="shop" style="margin-top:20px" open><summary><b>Shop settings</b></summary>
+<label for="key">Gemini API key</label><input id="key" type="password" autocomplete="off" spellcheck="false"><div class="two" style="margin-top:8px"><label class="btn"><input class="vh" id="keyf" type="file" accept=".txt,text/plain">Load from file</label><button id="keyp">Paste key</button></div><button id="keyx" style="width:100%;margin-top:8px">Forget key</button><label><input id="keep" type="checkbox">Remember key on this device</label><small>Goes only to Google. Tick Remember only on your own phone or computer: anyone using it can spend on this key.</small>
+<label for="model">Model</label><select id="model">
+<option value="gemini-3-pro-image" data-c="1K:.134,2K:.134,4K:.24">Nano Banana Pro (best)</option>
+<option value="gemini-nano-banana-2.1" data-c="1K:.0336,2K:.0504,4K:.113">Nano Banana 2.1 (cheaper)</option>
+<option value="gemini-nano-banana-3" data-c="1K:.0336,2K:.0504,4K:.113">Nano Banana 3</option></select>
+<div class="two"><div><label for="res">Detail</label><select id="res"><option>1K</option><option selected>2K</option><option>4K</option></select></div><div><label for="n">Versions</label><select id="n"><option>1</option><option>2</option><option>3</option></select></div></div>
+<label><input id="two" type="checkbox" checked>Second pass for hair</label><small id="cost"></small>
+<label class="btn" style="margin-top:12px"><input class="vh" id="style" type="file" accept="image/*">Add style example</label><div class="thumbs" id="styles"></div><small>A finished etching of a different person. Remembered on this device.</small>
+<label class="btn" style="margin-top:12px"><input class="vh" id="hairf" type="file" accept="image/*">Add hair example</label><div class="thumbs" id="hairs"></div><small>A crop of etched hair only, no face. Remembered too.</small>
+<details style="margin-top:12px"><summary>Locked prompts</summary><textarea id="prompt" rows="14" aria-label="Locked prompt, first pass"></textarea><label for="prompt2">Hair pass</label><textarea id="prompt2" rows="10"></textarea></details></details>
+</aside>
+
+<main>
+<div class="bar"><button id="tMove" aria-pressed="true">Move</button><button id="tHeal" aria-pressed="false">Remove spots</button><button id="tHair" aria-pressed="false">Deepen hair</button>
+<label id="zl">Zoom<input id="zoom" type="range" min="30" max="300" value="100"></label><label id="bl" hidden>Brush<input id="brush" type="range" min="4" max="70" value="16"></label>
+<button id="undo" disabled>Undo</button><button id="center">Reset position</button><span class="sp"></span>
+<button id="mag" aria-pressed="false">Magnify</button><button id="showO" aria-pressed="true">Original</button></div>
+<div id="panes"><div id="pO" hidden><img id="orig" alt="Original photo"></div><div id="pS"><p id="empty">Your portrait shows here, next to the original.<br><br>Halo, size, shape, tone and spot removal don't use AI, so changing them is free.</p><canvas id="stage" hidden></canvas></div></div>
+<div id="vers"></div><div id="ring" hidden></div>
+</main>
+
+<aside class="r">
+<h2>Halo</h2><div class="tiles" id="halo"></div><div id="haloNote" hidden><small id="haloWhy"></small><button id="cutBtn" style="width:100%;margin-top:8px">Cut out the person (free)</button></div>
+<label for="hsize" id="hl">Halo size</label><input id="hsize" type="range" min="1" max="100" value="45">
+<h2>Shape</h2><div class="two" id="shape"><button data-v="rect">Rectangle</button><button data-v="oval">Oval</button></div>
+<label for="fade">Edge fade</label><input id="fade" type="range" min="0" max="100" value="20">
+<h2>Size</h2><div class="chips" id="ratio"></div>
+<div class="three"><div><label for="w">Width</label><input id="w" type="number" min="0.5" step="0.25"></div><div><label for="h">Height</label><input id="h" type="number" min="0.5" step="0.25" value="6"></div><div><label for="unit">Unit</label><select id="unit"><option value="in">inch</option><option value="cm">cm</option></select></div></div>
+<label for="dpi">DPI</label><input id="dpi" type="number" min="50" max="1200" value="300" list="dl"><datalist id="dl"><option>100<option>150<option>200<option>300</datalist><small id="px"></small>
+<h2>Tone</h2>
+<label for="sk" style="margin-top:0">Brighten skin</label><input id="sk" type="range" min="0" max="100" value="40">
+<label for="bright">Overall brightness</label><input id="bright" type="range" min="-50" max="100" value="0">
+<label for="dark">Lift dark areas</label><input id="dark" type="range" min="0" max="100" value="0">
+<label for="hs">Hair depth</label><input id="hs" type="range" min="0" max="100" value="0">
+<label for="he">Even out hair light</label><input id="he" type="range" min="0" max="100" value="40">
+<label for="con">Contrast</label><input id="con" type="range" min="-50" max="100" value="0">
+<label><input id="inv" type="checkbox">Invert (for light stone)</label><label><input id="dither" type="checkbox">Dither to black and white dots</label>
+<h2>Text</h2><textarea id="txt" rows="2" aria-label="Text on portrait" placeholder="Name&#10;1940 - 2026"></textarea>
+<div class="two"><div><label for="font">Font</label><select id="font"><option value='"Times New Roman",serif'>Times</option><option value='Georgia,serif'>Georgia</option><option value='"Cormorant Garamond",serif'>Cormorant</option><option value='Arial,sans-serif'>Arial</option><option value='"Monotype Corsiva","Segoe Script",cursive'>Script</option></select></div><div><label for="ts">Text size</label><input id="ts" type="range" min="2" max="16" value="6"></div></div>
+<label for="ty">Text position</label><input id="ty" type="range" min="0" max="100" value="94">
+<h2>Download</h2><label for="fmt" style="margin-top:0">File type</label><select id="fmt"><option value="png">PNG</option><option value="bmp">BMP, 8-bit gray</option></select>
+<button class="go" id="save" disabled>Download for etching</button>
+</aside>
+<nav id="tabs" aria-label="Steps"><button data-v="photo">Photo</button><button data-v="result">Portrait</button><button data-v="adjust">Adjust</button></nav>
+<script>
+const $=i=>document.getElementById(i),API='https://generativelanguage.googleapis.com/v1beta/',mk=(w,h)=>{const c=document.createElement('canvas');c.width=Math.max(1,Math.round(w));c.height=Math.max(1,Math.round(h));return c};
+$('prompt').value=`Generate an image. {PEOPLE} Convert the person into a high-contrast, photorealistic black and white portrait for granite etching. It must look like a retouched photograph of that same person, with smooth photographic skin. No engraving lines, hatching, cross-hatching, pencil strokes or drawing texture on the face, skin or clothing. {BACKGROUND} {FRAME} {DETAILS} Skin bright and evenly lit from the front, with smooth realistic gray shading in the folds and no heavy shadows. Hair and any other details stay sharp and natural. Deep blacks, bright whites, sharp detail. This is a likeness of a real person and the family must recognize it: keep the exact face shape, face width, eyes, nose, lips, teeth, smile, expression, age, facial features, wrinkles, clothing and everything the person is wearing exactly as in the customer photo. Do not beautify. Do not add any object that is not in the customer photo.`;
+$('prompt2').value=`Edit image 1. Change ONLY the hair on the head. Everything else must stay identical: face, eyes, skin, jewelry, flowers, clothing, background, framing, size and position. Do not move, crop or zoom the picture.{HAIREX} {HAIR}{HAIRCOLOR} Output one image.`;
+const HAIR='Hair must be drawn like a hand engraving for black granite: every lock and curl is built from many separate, thin, crisp white lines running along the hair, with clear black and dark gray gaps between the lines, and deep black shadow between the curls. About one third of the hair area is black or dark gray. This applies to white, gray and blond hair too: no smooth, blurry or solid light patches anywhere in the hair. Both sides of the head are lit evenly, so no side of the hair disappears into black. Keep the same hairstyle, curl size, volume and outline.',LENS=' Lighten the tinted lenses a little so the eyes can be seen, keep the eyes the same.';
+const BG={remove:'Pure black background with a soft white glow around the head and shoulders, original background completely gone. The shoulders and clothing are fully lit and run off the bottom and side edges of the picture without fading out.',leave:'Keep the real background from the photo, in the same black and white style, slightly softer than the person.'};
+const S={frame:'head',photos:[],style:null,hair:null,mver:0,bg:'remove',halo:'contour',shape:'rect',ratio:'Auto',res:[],cur:-1,x:0,y:0,tool:'move',mag:false,showO:true,spent:0,busy:false};
+const phone=()=>innerWidth<=1000,tab=v=>{document.body.dataset.tab=v;press('tabs',v);document.documentElement.style.setProperty('--hd',document.querySelector('header').offsetHeight+'px');if(phone())scrollTo(0,0);requestAnimationFrame(()=>{fit();draw()})};
+const say=(t,e)=>{$('status').textContent=t;$('status').className=e?'err':''};
+const load=u=>new Promise((r,j)=>{const i=new Image;i.onload=()=>r(i);i.onerror=()=>j(Error('Could not open that image. Use JPG, PNG or WebP.'));i.src=u});
+async function read(f,max=2048,t='image/jpeg'){const u=URL.createObjectURL(f);try{const i=await load(u),s=Math.min(1,max/Math.max(i.width,i.height)),c=mk(i.width*s,i.height*s);c.getContext('2d').drawImage(i,0,0,c.width,c.height);const d=c.toDataURL(t,.94);return{url:d,b64:d.split(',')[1],ar:c.width/c.height,c}}finally{URL.revokeObjectURL(u)}}
+function press(id,v){[...$(id).children].forEach(b=>b.setAttribute('aria-pressed',b.dataset.v==v))}
+function group(id,key,fn){press(id,S[key]);$(id).onclick=e=>{const b=e.target.closest('button');if(!b||b.disabled)return;S[key]=b.dataset.v;press(id,S[key]);fn&&fn();draw()}}
+
+/* inputs */
+function thumbs(){const mkT=(box,list,del)=>{box.replaceChildren(...list.map((p,i)=>{const d=document.createElement('div'),b=document.createElement('button');b.textContent='×';b.ariaLabel='Remove image '+(i+1);b.onclick=()=>{del(i);thumbs()};d.append(Object.assign(new Image,{src:p.url,alt:'Image '+(i+1)}),b);return d}))};
+ mkT($('photos'),S.photos,i=>S.photos.splice(i,1));mkT($('styles'),S.style?[S.style]:[],()=>{S.style=null;try{localStorage.removeItem('etchStyle')}catch{}});mkT($('hairs'),S.hair?[S.hair]:[],()=>{S.hair=null;try{localStorage.removeItem('etchHair')}catch{}});S.view=null;if(S.photos[0])$('orig').src=S.photos[0].url;panes();dims()}
+$('photo').onchange=async e=>{try{for(const f of e.target.files){if(S.photos.length>=4){say('4 photos is the most for one portrait.',1);break}S.photos.push(await read(f))}thumbs();if(S.photos.length)say('Photo added. Press Generate portrait.')}catch(x){say(x.message,1)}e.target.value=''};
+$('style').onchange=async e=>{try{if(e.target.files[0]){S.style=await read(e.target.files[0],1400);try{localStorage.etchStyle=S.style.url}catch{}thumbs()}}catch(x){say(x.message,1)}e.target.value=''};
+const keep=()=>{try{const k=$('key').value.trim();$('keep').checked&&k?localStorage.etchKey=k:localStorage.removeItem('etchKey')}catch{}};
+$('keyp').onclick=async()=>{try{const t=(await navigator.clipboard.readText()).trim();if(!/^[\w.\-]{30,}$/.test(t))return say('What you copied does not look like a key. Copy the key again.',1);$('key').value=t;keep();say('Key pasted.')}catch{$('key').focus();say('Press and hold in the key box, then tap Paste.')}};
+$('keyf').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;const m=(await f.slice(0,4000).text()).match(/[A-Za-z0-9_.\-]{30,}/);if(!m)return say('No key was found in that file.',1);$('key').value=m[0];keep();say('Key loaded from '+f.name+'.')};
+$('key').oninput=$('keep').onchange=keep;$('keyx').onclick=()=>{$('key').value='';$('keep').checked=false;keep();say('Key removed from this device.')};try{if(localStorage.etchKey){$('key').value=localStorage.etchKey;$('keep').checked=true;$('shop').open=false}}catch{}
+$('hairf').onchange=async e=>{try{if(e.target.files[0]){S.hair=await read(e.target.files[0],1000);try{localStorage.etchHair=S.hair.url}catch{}thumbs()}}catch(x){say(x.message,1)}e.target.value=''};
+$('open').onchange=async e=>{try{if(e.target.files[0]){const r=await read(e.target.files[0],4096,'image/png');const q={edit:r.c,undo:[]};matte(q);say('Cutting out the person.');let w='';try{await localCut(q)}catch(e){w=' Halos are off: '+e.message}add(q,'Opened');say('Image opened. Use Adjust for halo, size and tone.'+w)}}catch(x){say(x.message,1)}e.target.value=''};
+group('bgmode','bg',()=>cost());group('frame','frame');
+$('cutBtn').onclick=async()=>{const i=S.cur;$('cutBtn').disabled=true;say('Cutting out the person.');try{S.res[i].leave=false;await localCut(S.res[i]);if(S.cur==i)pick(i);else list();say('Done. Pick a halo.')}catch(e){say('Could not cut out the person: '+e.message,1)}$('cutBtn').disabled=false};
+const twoOn=()=>$('two').checked&&S.bg=='remove',price=()=>+Object.fromEntries($('model').selectedOptions[0].dataset.c.split(',').map(x=>x.split(':')))[$('res').value];
+const cost=()=>$('cost').textContent='About $'+(price()*$('n').value*(twoOn()?2:1)).toFixed(2)+' for this run, plus a little for the photos.';['model','res','n','two'].forEach(i=>$(i).onchange=cost);cost();
+
+/* size */
+const R=['Auto','1:1','3:4','2:3','4:5','4:3','3:2','5:4','9:16','16:9','21:9'],val=r=>{const[a,b]=r.split(':');return a/b};
+$('ratio').append(...R.map(r=>{const b=document.createElement('button');b.dataset.v=b.textContent=r;return b}));
+const autoR=()=>S.cur>=0?S.res[S.cur].edit.width/S.res[S.cur].edit.height:S.photos[0]?.ar||.8;
+const r2=v=>Math.round(v*100)/100;
+function dims(){if(S.ratio!='Custom')$('w').value=r2($('h').value*(S.ratio=='Auto'?autoR():val(S.ratio)));info();draw()}
+group('ratio','ratio',dims);
+$('h').oninput=dims;$('w').oninput=()=>{if(S.ratio!='Custom'){S.ratio='Custom';press('ratio','')}info();draw()};
+$('unit').onchange=()=>{const k=$('unit').value=='cm'?2.54:1/2.54;$('w').value=r2($('w').value*k);$('h').value=r2($('h').value*k);info();draw()};$('dpi').oninput=()=>{info();draw()};
+function outPx(){const k=$('unit').value=='cm'?1/2.54:1,d=Math.min(1200,Math.max(50,+$('dpi').value||300));let w=Math.max(.3,+$('w').value||4)*k*d,h=Math.max(.3,+$('h').value||6)*k*d;const s=Math.min(1,10000/Math.max(w,h),Math.sqrt(6e7/(w*h)));return{w:Math.round(w*s),h:Math.round(h*s),dpi:d*s,cut:s<1}}
+function info(){const o=outPx();let t=`File will be ${o.w} × ${o.h} pixels.`;if(o.cut)t+=` Too large for the browser, so DPI drops to ${Math.round(o.dpi)}.`;if(S.cur>=0){const e=S.res[S.cur].edit,k=Math.max(o.w/e.width,o.h/e.height)*$('zoom').value/100;if(k>1.6)t+=` The picture is enlarged ${k.toFixed(1)}×, so it will look softer. Use 4K detail.`}$('px').textContent=t}
+
+/* AI */
+const near=a=>['1:1','3:4','4:3','2:3','3:2','4:5','5:4','9:16','16:9','21:9'].sort((x,y)=>Math.abs(Math.log(val(x)/a))-Math.abs(Math.log(val(y)/a)))[0];
+function findImg(o){let hit=null;(function w(x){if(!x||typeof x!='object')return;const d=x.data,m=x.mime_type||x.mimeType||'';if(typeof d=='string'&&d.length>1000&&(x.type=='image'||m.startsWith('image/')))hit={d,m:m||'image/png'};for(const k in x)w(x[k])})(o.steps?o.steps.filter(s=>s.type=='model_output'):o.outputs||o.candidates||o);return hit}
+async function post(path,body,key){const r=await fetch(API+path,{method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':key},body:JSON.stringify(body)});let j={};try{j=await r.json()}catch{}if(!r.ok)throw Object.assign(Error(j.error?.message||'Google returned error '+r.status),{status:r.status});return j}
+async function make(key,text,im,ar,model,size){const t0=Date.now();let j;
+ try{j=await post('interactions',{model,input:[{type:'text',text},...im.map(p=>({type:'image',mime_type:'image/jpeg',data:p.b64}))],response_format:{type:'image',aspect_ratio:ar,image_size:size}},key)}
+ catch(e){if(!(e.status==404||(e instanceof TypeError&&Date.now()-t0<4000)))throw e;
+  j=await post('models/'+model+':generateContent',{contents:[{parts:[{text},...im.map(p=>({inlineData:{mimeType:'image/jpeg',data:p.b64}}))]}],generationConfig:{responseModalities:['TEXT','IMAGE'],imageConfig:{aspectRatio:ar,imageSize:size}}},key)}
+ const h=findImg(j);if(!h)throw Error('Google answered but sent no image. It may have declined this photo. Try again.');return load('data:'+h.m+';base64,'+h.d)}
+const LOOK=`Look at this photo of a person for a portrait artist. Reply with only JSON, no other text: {"hair":"color, length and style in a few words","face":"apparent age range, face shape, and only those facial features that are clearly visible, such as facial hair with its exact shape, in one short sentence","wearing":["every visible thing the main person wears or that is attached to them, each with its position and design in a few words, such as clothing with its pattern, jewelry, headwear, flowers"],"tinted_lenses":false}. List only what you can really see. Do not mention things that are absent. Set tinted_lenses to true only if the person wears glasses with dark lenses.`,LM='gemini-3.5-flash-lite';
+async function look(key,p){let j;try{j=await post('interactions',{model:LM,input:[{type:'text',text:LOOK},{type:'image',mime_type:'image/jpeg',data:p.b64}]},key)}catch(e){if(e.status==400||e.status==401||e.status==403||e.status==429)throw e;j=await post('models/'+LM+':generateContent',{contents:[{parts:[{text:LOOK},{inlineData:{mimeType:'image/jpeg',data:p.b64}}]}]},key)}
+ let t='';(function w(x){if(!x||typeof x!='object')return;if(typeof x.text=='string')t+=x.text;for(const k in x)w(x[k])})(j.steps?j.steps.filter(s=>s.type=='model_output'):j.outputs||j.candidates||j);const o=JSON.parse(t.slice(t.indexOf('{'),t.lastIndexOf('}')+1));return{hair:String(o.hair||'').slice(0,160),face:String(o.face||'').slice(0,300),wearing:(Array.isArray(o.wearing)?o.wearing:[]).map(x=>String(x).slice(0,140)).slice(0,12),lens:o.tinted_lenses===true}}
+$('go').onclick=async()=>{const key=$('key').value.trim();if(!S.photos.length)return say('Add a customer photo first.',1);if(!key){$('shop').open=true;$('key').focus();return say('Enter your Gemini API key.',1)}
+ const n=+$('n').value,k=S.photos.length,note=$('note').value.trim(),each=price(),people=(k>1?`Images 1 to ${k} are customer photos. Combine the people from them into one natural portrait, side by side at matching scale and lighting. Every person keeps their own exact face.`:'Image 1 is the customer photo.')+(S.style?` Image ${k+1} is only a style example: match its etching look and contrast, but do not copy its face, hair, clothing or jewelry.`:'');
+ let D=null;$('go').disabled=true;say('Finding the face.');const PH=[];let small=0;for(const p of S.photos){let c=p;if(S.frame=='head')try{c=await headCrop(p)}catch{}PH.push(c);if(c.facePx&&c.facePx<220)small=c.facePx}
+ S.view=k==1?PH[0].url:null;$('orig').src=S.view||S.photos[0].url;say('Reading the photo.');try{const all=await Promise.all(PH.map(p=>look(key,p)));D={hair:k>1?'':all[0].hair,face:all.map((d,i)=>d.face&&(k>1?`Person ${i+1}: `:'')+d.face).filter(Boolean).join(' '),wearing:all.flatMap((d,i)=>d.wearing.map(w=>k>1?`person ${i+1}: ${w}`:w)),lens:all.some(d=>d.lens)};$('found').hidden=false;$('found').textContent='Found: '+[...(D.hair?['hair '+D.hair]:[]),...(D.face?['face '+D.face.replace(/\.$/,'')]:[]),...D.wearing].join(', ')+'.'}catch(e){$('found').hidden=true}
+ const im=[...PH,S.style].filter(Boolean),want=S.ratio=='Auto'?PH[0].ar:$('w').value/$('h').value;
+ const det=(D&&D.face?'The face, as seen in the photo: '+D.face+' ':'')+(D&&D.wearing.length?'The person wears exactly these things and all of them must be drawn: '+D.wearing.join('; ')+'. Nothing else.'+(D.lens?LENS:''):'');
+ const text=$('prompt').value.replace('{FRAME}',()=>S.frame=='head'?'Frame: head with all of the hair, shoulders and upper chest, same head tilt, face large, a little black space above the hair.':'Frame: same framing as the photo.').replace('{DETAILS}',()=>det).replace('{PEOPLE}',()=>people).replace('{BACKGROUND}',()=>BG[S.bg]).replace('{HAIR}',()=>HAIR)+(note?'\n\nCustomer instructions, must follow: '+note:''),t=Date.now(),errs=[],S0={bg:S.bg,res:$('res').value,model:$('model').value,two:twoOn(),p2:$('prompt2').value.replace('{HAIR}',()=>HAIR).replace('{HAIRCOLOR}',()=>D&&D.hair?' The real hair is: '+D.hair+'.':'').replace('{HAIREX}',()=>S.hair?' Image 2 shows only the line technique for hair: copy how the lines and dark gaps are drawn, not its color, hairstyle or anything else.':''),im2:[S.hair].filter(Boolean),step:''};let ok=0;
+ S.busy=true;let wl=null;navigator.wakeLock?.request('screen').then(w=>{S.busy?wl=w:w.release()}).catch(()=>{});$('go').disabled=true;const tick=setInterval(()=>say(`${S0.step?S0.step:`Drawing ${n} version${n>1?'s':''}`}. ${Math.round((Date.now()-t)/1000)} seconds so far.`),500);
+ await Promise.all(Array.from({length:n},()=>make(key,text,im,near(want),$('model').value,$('res').value).then(async i=>{const toC=i=>{const c=mk(i.width,i.height);c.getContext('2d').drawImage(i,0,0);return c};let c=toC(i);pay(each);
+  let one=null;if(S0.two){S0.step='Hair pass';try{const c2=toC(await make(key,S0.p2,[{b64:c.toDataURL('image/jpeg',.95).split(',')[1]},...S0.im2],near(want),S0.model,S0.res));pay(each);S0.step='Joining hair and face';try{c=await join(c,c2)}catch(e){c=c2}}catch(e){errs.push('Hair pass failed, showing the first pass: '+e.message)}}
+  const r={edit:c,undo:[],leave:S0.bg=='leave'};matte(r);if(!r.leave&&!r.cut){S0.step='Cutting out the person';try{await localCut(r)}catch(e){errs.push('The halo tool could not load: '+e.message)}}add(r,'Version',ok++>0)}).catch(e=>errs.push(e instanceof TypeError?'Could not reach Google. Check your internet connection.':e.message))));
+ clearInterval(tick);S.busy=false;wl?.release();$('go').disabled=false;const bad=[...new Set(errs)].join('\n');say(ok?`Ready in ${Math.round((Date.now()-t)/1000)} seconds. Check the face, clothing and jewelry against the original.`+(small?`\nThe face is only ${small} pixels tall in this photo. Ask the family for a larger one if you can.`:'')+(bad?'\n'+bad:''):bad,!ok)};
+
+/* versions and cut-out */
+let count=0;
+const cornersLit=r=>{let s=0,n=0;for(let y=0;y<r.h*.12;y+=4)for(let x=0;x<r.w*.12;x+=4){s+=r.g[y*r.w+x]+r.g[y*r.w+r.w-1-x];n+=2}return s/n>45};
+const pay=v=>{S.spent+=v;$('spent').textContent='Spent about $'+S.spent.toFixed(2)};
+/* Free cut-out on this computer: Google MediaPipe multiclass model. 0 background, 1 hair, 2 body, 3 face, 4 clothes, 5 other. */
+const MP='https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@1.5.0',MODEL='https://storage.googleapis.com/mediapipe-models/image_segmenter/selfie_multiclass_256x256/float32/latest/selfie_multiclass_256x256.tflite';let segP;
+const segLoad=()=>segP||=(async()=>{const v=await import(MP+'/vision_bundle.mjs'),f=await v.FilesetResolver.forVisionTasks(MP+'/wasm');return v.ImageSegmenter.createFromOptions(f,{baseOptions:{modelAssetPath:MODEL,delegate:'CPU'},runningMode:'IMAGE',outputCategoryMask:true,outputConfidenceMasks:true})})().catch(e=>{segP=null;throw Error('check your internet connection.')});
+async function segment(c){const m=await segLoad(),k=Math.min(1,800/c.height),t=mk(c.width*k,c.height*k);t.getContext('2d').drawImage(c,0,0,t.width,t.height);const r=m.segment(t),cat=r.categoryMask.getAsUint8Array().slice(),bg=r.confidenceMasks[0].getAsFloat32Array().slice();r.close();return{w:t.width,h:t.height,cat,bg}}
+const toCanvas=(a,w,h)=>{const c=mk(w,h),x=c.getContext('2d'),d=x.createImageData(w,h);for(let p=0;p<a.length;p++){d.data[p*4]=d.data[p*4+1]=d.data[p*4+2]=255;d.data[p*4+3]=a[p]*255}x.putImageData(d,0,0);return c};
+const alphaAt=(c,w,h)=>{const m=mk(w,h),x=m.getContext('2d',{willReadFrequently:true});x.imageSmoothingQuality='high';x.drawImage(c,0,0,w,h);const d=x.getImageData(0,0,w,h).data,o=new Float32Array(w*h);for(let p=0;p<o.length;p++)o[p]=d[p*4+3]/255;return o};
+const step=(v,a,b)=>{v=(v-a)/(b-a);return v<0?0:v>1?1:v*v*(3-2*v)};
+/* Blur without canvas filters, which Safari may lack. */
+function soft(a,w,h,s){const R=Math.max(1,Math.round(s));return box(box(box(a,w,h,R),w,h,R),w,h,R)}
+function hairOf(g){const R=Math.round(g.h*.012),b=Float32Array.from(g.cat,v=>v==1||v==5?1:0),e=box(b,g.w,g.h,R).map(v=>v>.72?1:0);return box(e,g.w,g.h,R).map(v=>step(v,.08,.5))}
+function personOf(g){const R=Math.round(g.h*.01),p=Float32Array.from(g.bg,v=>1-v>.45?1:0),c=box(p,g.w,g.h,R).map(v=>v>.3?1:0),e=box(c,g.w,g.h,R).map((v,i)=>p[i]||v>.72?1:0);
+ const id=new Int32Array(e.length),sz=[0],st=[];for(let i=0;i<e.length;i++){if(!e[i]||id[i])continue;const k=sz.length;let n=0;id[i]=k;st.push(i);while(st.length){const p=st.pop(),x=p%g.w;n++;for(const q of[x?p-1:-1,x<g.w-1?p+1:-1,p-g.w,p+g.w])if(q>=0&&q<e.length&&e[q]&&!id[q]){id[q]=k;st.push(q)}}sz.push(n)}const big=Math.max(...sz)*.06;for(let i=0;i<e.length;i++)if(e[i]&&sz[id[i]]<big)e[i]=0;
+ return box(e,g.w,g.h,2).map(v=>step(v,.25,.75))}
+async function localCut(r){const g=await segment(r.edit),w=r.w,h=r.h;if(personOf(g).reduce((a,b)=>a+b,0)<g.w*g.h*.03)throw Error('no person was found.');
+ const M=alphaAt(toCanvas(personOf(g),g.w,g.h),w,h),v=Float32Array.from(r.g),lo=box(v,w,h,h*.008),nearM=alphaAt(toCanvas(box(personOf(g),g.w,g.h,g.h*.03),g.w,g.h),w,h),al=new Uint8Array(w*h);
+ for(let p=0;p<al.length;p++){let a=M[p];if(a<1&&nearM[p]>.04){const q=step(v[p]-lo[p],10,46)*step(nearM[p],.04,.2);if(q>a)a=q}al[p]=a*255}
+ {const f=faceBox(g);r.chin=f?[f[5]/g.h,Math.max(.12,(f[5]-f[4])/g.h*.4)]:null}
+ r.ext=al;r.mask=toCanvas(hairOf(g),g.w,g.h);{const q=box(Float32Array.from(g.cat,v=>v==2||v==3?1:0),g.w,g.h,3);r.skin=toCanvas(q,g.w,g.h);const k=r.h/g.h,h=[];for(let p=0;p<q.length;p+=3)if(q[p]>.95)h.push(r.g[Math.min(r.h-1,(p/g.w|0)*k|0)*w+Math.min(w-1,(p%g.w)*k|0)]);h.sort((a,b)=>a-b);r.med=h[h.length>>1]||0}r.mver=++S.mver;r.sil=null;r.dirty=1;r.th=null;matte(r)}
+/* Crop to head and shoulders and enlarge, so the face is not a small part of what the artist model sees. */
+async function headCrop(p){const c=mk(1,1),i=await load(p.url);c.width=i.width;c.height=i.height;c.getContext('2d').drawImage(i,0,0);let g=await segment(c),b=faceBox(g);if(!b)return p;const k=c.height/g.h;
+ const f=b.map(v=>v*k),fh=f[3]-f[1],cx=(f[0]+f[2])/2,W=Math.max(fh*2.5,(f[2]-f[0])*1.5),x0=Math.max(0,cx-W/2),x1=Math.min(c.width,cx+W/2),y0=Math.max(0,f[1]-fh*.3),y1=Math.min(c.height,f[5]+fh*.95),w=x1-x0,h=y1-y0,face=Math.round(f[5]-f[4]);
+ if(w*h>c.width*c.height*.8)return{...p,facePx:face};const z=Math.max(1,1280/Math.max(w,h)),o=mk(w*z,h*z),x=o.getContext('2d');x.imageSmoothingQuality='high';x.drawImage(c,x0,y0,w,h,0,0,o.width,o.height);const d=o.toDataURL('image/jpeg',.95);return{url:d,b64:d.split(',')[1],ar:w/h,facePx:face}}
+/* Largest face plus the hair touching it: x0, y0, x1, y1, face top, face bottom. */
+function faceBox(g){const {w,h,cat}=g,id=new Int32Array(w*h);let best=null,n=0;const fill=(s,ok,k)=>{const st=[s],r=[w,h,0,0,0];id[s]=k;while(st.length){const p=st.pop(),x=p%w,y=p/w|0;r[0]=Math.min(r[0],x);r[1]=Math.min(r[1],y);r[2]=Math.max(r[2],x);r[3]=Math.max(r[3],y);r[4]++;for(const q of[x?p-1:-1,x<w-1?p+1:-1,p-w,p+w])if(q>=0&&q<cat.length&&id[q]!=k&&ok(cat[q])){id[q]=k;st.push(q)}}return r};
+ for(let i=0;i<cat.length;i++)if(cat[i]==3&&!id[i]){const r=fill(i,c=>c==3,++n);if(!best||r[4]>best.r[4])best={r,i}}if(!best||best.r[4]<w*h*.0008)return null;const F=best.r,a=fill(best.i,c=>c==3||c==1,-1),fw=F[2]-F[0],fh=F[3]-F[1];return[Math.max(a[0],F[0]-fw*1.2),Math.max(a[1],F[1]-fh*.9),Math.min(a[2],F[2]+fw*1.2),F[3],F[1],F[3]]}
+/* Keep face, body and clothes from the first drawing and take only the hair from the hair pass. */
+const gray=(c,w,h)=>{const m=mk(w,h),x=m.getContext('2d',{willReadFrequently:true});x.imageSmoothingQuality='high';x.drawImage(c,0,0,w,h);const d=x.getImageData(0,0,w,h).data,o=new Float32Array(w*h);for(let p=0;p<o.length;p++)o[p]=.3*d[p*4]+.59*d[p*4+1]+.11*d[p*4+2];return o};
+async function join(a,b){const A=await segment(a),B=await segment(b),W=a.width,H=a.height,keep=Float32Array.from(A.cat,v=>v>=2&&v<=4?1:0),kc=toCanvas(keep,A.w,A.h);let T={s:1,x:0,y:0},err=1e9;
+ for(const[h,rg,ds,ns,st]of[[110,7,.02,4,1],[330,3,.006,2,1],[990,3,.002,1,3]]){const w=Math.round(h*W/H),ga=gray(a,w,h),gb=gray(b,w,h),m=alphaAt(kc,w,h),T0={...T};err=1e9;for(let i=-ns;i<=ns;i++)for(let dy=-rg;dy<=rg;dy++)for(let dx=-rg;dx<=rg;dx++){const s=T0.s+i*ds,ox=T0.x*w+dx,oy=T0.y*h+dy;let e=0,n=0;for(let y=0;y<h;y+=st)for(let x=0;x<w;x+=st){const p=y*w+x;if(m[p]<.9)continue;const X=Math.round(x*s+ox),Y=Math.round(y*s+oy);if(X<0||Y<0||X>=w||Y>=h){e+=40;n++;continue}e+=Math.min(80,Math.abs(ga[p]-gb[Y*w+X]));n++}e/=n||1;if(e<err){err=e;T={s,x:ox/w,y:oy/h}}}}
+ if(err>26)return b;
+ const place2=c=>{const m=mk(W,H),x=m.getContext('2d',{willReadFrequently:true});x.imageSmoothingQuality='high';x.drawImage(c,-T.x*W/T.s,-T.y*H/T.s,W/T.s,H/T.s);return m},b2=place2(b),hb=alphaAt(place2(toCanvas(hairOf(B),B.w,B.h)),W,H),pb=alphaAt(place2(toCanvas(personOf(B),B.w,B.h)),W,H),ha=alphaAt(toCanvas(hairOf(A),A.w,A.h),W,H),fa=alphaAt(kc,W,H),k=Math.max(2,H*.004|0);
+ let m=new Float32Array(W*H);for(let p=0;p<m.length;p++)m[p]=Math.max(hb[p],ha[p]*pb[p]*(1-fa[p]));m=box(m,W,H,k);
+ const x=a.getContext('2d',{willReadFrequently:true}),d=x.getImageData(0,0,W,H),q=b2.getContext('2d').getImageData(0,0,W,H).data;for(let p=0,i=0;p<m.length;p++,i+=4){const t=m[p];if(t)for(let c=0;c<3;c++)d.data[i+c]+=(q[i+c]-d.data[i+c])*t}const o=mk(W,H);o.getContext('2d').putImageData(d,0,0);return o}
+function add(c,name,keep){const r=c.edit?c:{edit:c,undo:[]};r.name=name+' '+(++count);if(!r.g)matte(r);S.res.push(r);if(!keep||S.cur<0)pick(S.res.length-1);else list()}
+function list(){$('vers').replaceChildren(...S.res.map((r,i)=>{const b=document.createElement('button');b.setAttribute('aria-pressed',i==S.cur);if(!r.th){const s=150/r.edit.height,c=mk(r.edit.width*s,150);c.getContext('2d').drawImage(r.sub,0,0,c.width,c.height);r.th=c.toDataURL()}b.append(Object.assign(new Image,{src:r.th,alt:''}),r.name);b.onclick=()=>pick(i);return b}))}
+function pick(i){S.cur=i;S.x=S.y=0;$('zoom').value=100;$('stage').hidden=false;$('empty').hidden=true;$('save').disabled=false;list();if(phone())tab('result');const c=S.res[i].cut;[...$('halo').children].forEach(b=>b.disabled=!c);$('hsize').disabled=!c;$('haloNote').hidden=c;$('haloWhy').textContent=S.res[i].leave?'The background was kept, so halos are off.':'The person is not cut out yet, so halos are off.';undoBtn();panes();dims()}
+/* The AI draws on flat green; unmixing it gives a true soft edge, so halos can change for free. */
+function matte(r){const w=r.edit.width,h=r.edit.height,d=r.edit.getContext('2d',{willReadFrequently:true}).getImageData(0,0,w,h),a=d.data,pts=[];
+ for(let i=0;i<60;i++)for(const[x,y]of[[i/60*w|0,3],[3,i/60*h*.45|0],[w-4,i/60*h*.45|0]]){const q=(y*w+x)*4;if(a[q+1]-Math.max(a[q],a[q+2])>70)pts.push([a[q],a[q+1],a[q+2]])}
+ r.cut=!r.ext&&pts.length>70;const m=k=>pts.map(p=>p[k]).sort((x,y)=>x-y)[pts.length>>1],b=r.cut?[m(0),m(1),m(2)]:0,rb=r.cut?(b[0]+b[2])/2:0,den=r.cut?b[1]-rb:1,g=new Uint8Array(w*h),al=new Uint8Array(w*h);
+ for(let p=0,q=0;p<g.length;p++,q+=4){if(!r.cut){g[p]=.299*a[q]+.587*a[q+1]+.114*a[q+2];al[p]=255;continue}const n=(a[q]+a[q+2])/2;let k=1-(a[q+1]-n)/den;k=(k-.06)/.86;if(k<=0)continue;if(k>1)k=1;g[p]=Math.max(0,Math.min(255,(n-(1-k)*rb)/k));al[p]=k*255}
+ if(r.ext){r.cut=true;al.set(r.ext)}r.g=g;r.al=al;r.w=w;r.h=h;r.key='';tone(r)}
+/* Paint-on hair depth: sharpens strands and darkens the flat light areas between them so the hair does not wash out on stone. */
+function box(a,w,h,R){R=Math.max(1,R|0);const o=new Float32Array(a.length),t=new Float32Array(a.length),n=2*R+1;for(let y=0;y<h;y++){const b=y*w;let s=0;for(let i=-R;i<=R;i++)s+=a[b+Math.min(w-1,Math.max(0,i))];for(let x=0;x<w;x++){t[b+x]=s/n;s+=a[b+Math.min(w-1,x+R+1)]-a[b+Math.max(0,x-R)]}}for(let x=0;x<w;x++){let s=0;for(let i=-R;i<=R;i++)s+=t[Math.min(h-1,Math.max(0,i))*w+x];for(let y=0;y<h;y++){o[y*w+x]=s/n;s+=t[Math.min(h-1,y+R+1)*w+x]-t[Math.max(0,y-R)*w+x]}}return o}
+function deep(r){const w=r.w,h=r.h,k=$('hs').value/100,ev=$('he').value/100,m=mk(w,h),x=m.getContext('2d',{willReadFrequently:true});x.drawImage(r.mask,0,0,w,h);const M=x.getImageData(0,0,w,h).data,g=Float32Array.from(r.g),b2=(a,f)=>box(box(a,w,h,h*f/2),w,h,h*f/2),f1=b2(g,.006),f2=b2(g,.022),o=new Uint8ClampedArray(g.length),ma=ev?Float32Array.from(g,(v,p)=>M[p*4+3]/255):0,lm=ev?b2(ma,.09):0,lv=ev?b2(g.map((v,p)=>v*ma[p]),.09):0;for(let p=0;p<g.length;p++){const a=M[p*4+3]/255,q=a*k;let v=g[p];if(!a){o[p]=v;continue}const f=v-f1[p],n=v-f2[p];v+=q*(2.2*f+1.1*n)-q*62*Math.min(1,v/150)*Math.min(1,Math.max(0,1-(f+n)/45));if(ev){const l=lv[p]/Math.max(.02,lm[p]);v*=1+a*ev*(Math.min(2.2,Math.max(.75,118/Math.max(25,l)))-1)}o[p]=v}return o}
+/* Lift skin toward a light etching gray; dark features such as pupils, beard and brows are left alone. */
+function glow(G,r){const k=$('sk').value/100;if(!r.skin||!k||!r.med)return G;const up=Math.max(0,Math.min(110,205-r.med))*k;if(up<1)return G;const M=alphaAt(r.skin,r.w,r.h),o=Uint8ClampedArray.from(G),T=new Float32Array(256);for(let v=0;v<256;v++)T[v]=up*step(v,28,95)*Math.min(1,(255-v)/110);for(let p=0;p<o.length;p++)if(M[p])o[p]=G[p]+T[G[p]]*M[p];return o}
+function lut(){const b=$('bright').value/100,l=$('dark').value/100,c=$('con').value/100,L=new Uint8ClampedArray(256);for(let v=0;v<256;v++){let t=v/255;t+=b*1.5*t*t*(1-t)+l*.9*t*(1-t)**3;t+=c*.9*(t-.5)*4*t*(1-t);L[v]=t*255}return L}
+function tone(r){const key=['sk','bright','dark','con'].map(i=>$(i).value).join()+(r.mask?'|'+$('hs').value+'|'+$('he').value+'|'+r.mver:'');if(r.key==key)return r.sub;r.key=key;const G=glow(r.mask?deep(r):r.g,r),L=lut(),c=r.sub||mk(r.w,r.h),x=c.getContext('2d',{willReadFrequently:true}),d=x.createImageData(r.w,r.h),o=new Uint32Array(d.data.buffer);for(let p=0;p<o.length;p++){const v=L[G[p]];o[p]=r.al[p]<<24|v<<16|v<<8|v}x.putImageData(d,0,0);
+ if(r.cut&&(!r.sil||r.dirty)){const s=Math.min(1,500/r.h),m=mk(r.w*s,r.h*s),y=m.getContext('2d');y.drawImage(c,0,0,m.width,m.height);y.globalCompositeOperation='source-in';y.fillStyle='#fff';y.fillRect(0,0,m.width,m.height);if(r.chin){const q=y.createLinearGradient(0,r.chin[0]*m.height,0,(r.chin[0]+r.chin[1])*m.height);q.addColorStop(0,'#fff');q.addColorStop(.5,'rgba(255,255,255,.45)');q.addColorStop(1,'rgba(255,255,255,0)');y.globalCompositeOperation='destination-in';y.fillStyle=q;y.fillRect(0,0,m.width,m.height)}r.sil=m;r.dirty=0}return r.sub=c}
+
+/* drawing */
+function place(r,W,H){const s=Math.max(W/r.w,H/r.h)*$('zoom').value/100,w=r.w*s,h=r.h*s;return{x:(W-w)/2+S.x*W,y:(H-h)/2+S.y*H,w,h,s}}
+function noise(x,W,H,g){const n=mk(Math.ceil(W/g),Math.ceil(H/g)),y=n.getContext('2d'),d=y.createImageData(n.width,n.height),o=new Uint32Array(d.data.buffer);let s=7;for(let i=0;i<o.length;i++){s=s*1664525+1013904223|0;const v=95+((s>>>24)*.62|0);o[i]=0xff000000|v<<16|v<<8|v}y.putImageData(d,0,0);x.imageSmoothingEnabled=g<1;x.drawImage(n,0,0,n.width*g,n.height*g);x.imageSmoothingEnabled=true}
+function compose(r,W,H,halo=S.halo,plain){const c=mk(W,H),x=c.getContext('2d',{willReadFrequently:true}),p=plain||place(r,W,H),m=Math.min(W,H),sub=tone(r);x.imageSmoothingQuality='high';x.fillStyle='#000';x.fillRect(0,0,W,H);
+ if(r.cut){if(halo=='smooth'){x.fillStyle='#e9e9e9';x.fillRect(0,0,W,H)}if(halo=='dispersed')noise(x,W,H,Math.max(.7,H/900));
+  if(halo=='contour'){const k=Math.min(1,600/Math.max(W,H)),b=mk(W*k,H*k),y=b.getContext('2d'),z=$('hsize').value/100;y.drawImage(r.sil,p.x*k,p.y*k,p.w*k,p.h*k);const w0=b.width,h0=b.height,sa=alphaAt(b,w0,h0),ta=new Float32Array(sa.length).fill(1);for(const[f,a]of[[.075,.75],[.03,.8],[.012,.7]]){const q=soft(sa,w0,h0,f*2*z*m*k);for(let i=0;i<ta.length;i++)ta[i]*=1-a*q[i]}x.drawImage(toCanvas(ta.map(v=>1-v),w0,h0),0,0,W,H)}}
+ x.drawImage(sub,p.x,p.y,p.w,p.h);
+ const f=plain?0:$('fade').value/100*.3*m;
+ if(!plain&&S.shape=='oval'){const k=Math.min(1,900/Math.max(W,H)),b=mk(W*k,H*k),y=b.getContext('2d'),e=Math.max(.5,f*k*.35),pad=e*1.9;y.beginPath();y.ellipse(b.width/2,b.height/2,Math.max(2,b.width/2-pad),Math.max(2,b.height/2-pad),0,0,7);y.fill();const o=soft(alphaAt(b,b.width,b.height),b.width,b.height,e),t=toCanvas(o.map(v=>1-v),b.width,b.height),u=t.getContext('2d');u.globalCompositeOperation='source-in';u.fillStyle='#000';u.fillRect(0,0,t.width,t.height);x.drawImage(t,0,0,W,H)}
+ else if(f>1){const L=Math.max(0,p.x),Rr=Math.min(W,p.x+p.w),B=Math.min(H,p.y+p.h),edge=(x0,y0,x1,y1,a,b,w,h)=>{const g=x.createLinearGradient(x0,y0,x1,y1);for(let i=0;i<=8;i++){const t=i/8;g.addColorStop(t,`rgba(0,0,0,${1-t*t*(3-2*t)})`)}x.fillStyle=g;x.fillRect(a,b,w,h)};edge(0,B,0,B-f,0,B-f,W,H-B+f+1);if(r.cut&&(halo=='smooth'||halo=='dispersed')||r.leave)edge(0,0,0,f*.6,0,0,W,f*.6);edge(L,0,L+f*.6,0,0,0,L+f*.6,H);edge(Rr,0,Rr-f*.6,0,Rr-f*.6,0,W-Rr+f*.6+1,H)}
+ const t=plain?'':$('txt').value.trim();if(t){const z=$('ts').value/100*H,ls=t.split('\n').slice(0,4),q=z*1.2*ls.length;x.textAlign='center';x.textBaseline='middle';let y=q/2+(H-q)*$('ty').value/100-q/2+z*.6;x.lineJoin='round';for(const l of ls){x.font=`${z}px ${$('font').value}`;x.lineWidth=z*.16;x.strokeStyle='#000';x.strokeText(l,W/2,y,W*.94);x.fillStyle='#fff';x.fillText(l,W/2,y,W*.94);y+=z*1.2}}
+ return c}
+function finish(c){const inv=$('inv').checked,dit=$('dither').checked;if(!inv&&!dit)return c;const W=c.width,H=c.height,x=c.getContext('2d',{willReadFrequently:true}),D=x.getImageData(0,0,W,H),d=D.data,g=new Float32Array(W*H);for(let p=0,q=0;p<g.length;p++,q+=4)g[p]=inv?255-d[q]:d[q];
+ if(dit)for(let y=0,p=0;y<H;y++)for(let X=0;X<W;X++,p++){const o=g[p],n=o<128?0:255,e=o-n;g[p]=n;if(X+1<W)g[p+1]+=e*7/16;if(y+1<H){if(X)g[p+W-1]+=e*3/16;g[p+W]+=e*5/16;if(X+1<W)g[p+W+1]+=e/16}}
+ for(let p=0,q=0;p<g.length;p++,q+=4)d[q]=d[q+1]=d[q+2]=g[p];x.putImageData(D,0,0);return c}
+let raf;function draw(){if(S.file){S.file=null;$('save').textContent='Download for etching'}cancelAnimationFrame(raf);raf=requestAnimationFrame(()=>{if(S.cur<0)return;const o=outPx(),k=$('dither').checked?Math.min(1,2400/Math.max(o.w,o.h)):Math.min(1,(S.mag?2000:1200)/Math.max(o.w,o.h)),c=finish(compose(S.res[S.cur],Math.max(8,o.w*k|0),Math.max(8,o.h*k|0))),s=$('stage');s.width=c.width;s.height=c.height;s.getContext('2d').drawImage(c,0,0);fit()})}
+function fit(){for(const[e,w,h]of[[$('stage'),$('stage').width,$('stage').height],[$('orig'),$('orig').naturalWidth,$('orig').naturalHeight]]){const b=e.parentNode;if(!w||!b.clientWidth)continue;const st=getComputedStyle(b),s=Math.min((b.offsetWidth-2)/w,(b.offsetHeight-2)/h)*(S.mag?2.5:1);e.style.width=w*s+'px';e.style.height=h*s+'px'}}
+function panes(){const v=S.photos.length>0&&S.showO;$('pO').hidden=!v;requestAnimationFrame(fit)}
+$('orig').onload=fit;addEventListener('resize',fit);
+['hsize','fade','hs','he','sk','bright','dark','con','inv','dither','txt','font','ts','ty'].forEach(i=>$(i).oninput=draw);$('zoom').oninput=()=>{info();draw()};
+$('mag').onclick=()=>{S.mag=!S.mag;$('mag').setAttribute('aria-pressed',S.mag);draw()};$('showO').onclick=()=>{S.showO=!S.showO;$('showO').setAttribute('aria-pressed',S.showO);panes()};
+$('center').onclick=()=>{S.x=S.y=0;$('zoom').value=100;info();draw()};
+group('shape','shape');
+
+/* halo tiles drawn with a generic head shape */
+{const s=mk(120,90),x=s.getContext('2d');x.fillStyle='#8d8d8d';x.beginPath();x.ellipse(60,96,46,28,0,0,7);x.fill();x.fillStyle='#d9d9d9';x.fillRect(51,56,18,20);x.beginPath();x.ellipse(60,42,19,24,0,0,7);x.fill();x.fillStyle='#3b3b3b';x.beginPath();x.ellipse(60,27,21,15,0,Math.PI*.95,Math.PI*2.05);x.fill();const r={edit:s,w:120,h:90,cut:true},d=x.getImageData(0,0,120,90).data;r.g=new Uint8Array(10800);r.al=new Uint8Array(10800);for(let p=0;p<10800;p++){r.g[p]=d[p*4];r.al[p]=d[p*4+3]}r.key='';
+ $('halo').append(...[['none','No halo'],['contour','Contour'],['smooth','Fill, smooth'],['dispersed','Fill, dispersed']].map(([v,t])=>{const b=document.createElement('button');b.dataset.v=v;b.append(compose(r,240,180,v,{x:0,y:0,w:240,h:180}),t);return b}));group('halo','halo',()=>{$('hl').hidden=$('hsize').hidden=S.halo!='contour'})}
+
+/* move and spot removal */
+const br=()=>+$('brush').value*(S.tool=='hair'?3:1);const tool=t=>{S.tool=t;$('tHair').setAttribute('aria-pressed',t=='hair');$('tMove').setAttribute('aria-pressed',t=='move');$('tHeal').setAttribute('aria-pressed',t=='heal');$('stage').className=t!='move'?'heal':'';$('zl').hidden=t!='move';$('bl').hidden=t=='move';$('ring').hidden=true};
+$('tMove').onclick=()=>tool('move');$('tHeal').onclick=()=>{tool('heal');say('Click a mole, spot or stray line to remove it. Magnify helps.')};
+$('tHair').onclick=()=>{tool('hair');if($('hs').value==0)$('hs').value=60;draw();say('Hair is picked automatically. Paint to add any part it missed.')};
+const paint=(r,p)=>{if(!r.mask){const s=600/r.h;r.mask=mk(r.w*s,600)}const x=r.mask.getContext('2d'),s=r.mask.width/r.w,R=Math.max(1,p[2]*s),g=x.createRadialGradient(p[0]*s,p[1]*s,R*.6,p[0]*s,p[1]*s,R);g.addColorStop(0,'rgba(255,255,255,1)');g.addColorStop(1,'rgba(255,255,255,0)');x.fillStyle=g;x.beginPath();x.arc(p[0]*s,p[1]*s,R,0,7);x.fill();const v=$('stage').getContext('2d'),b=place(r,$('stage').width,$('stage').height);v.fillStyle='rgba(255,190,70,.10)';v.beginPath();v.arc(b.x+p[0]*b.s,b.y+p[1]*b.s,p[2]*b.s,0,7);v.fill()};
+const undoBtn=()=>$('undo').disabled=!(S.cur>=0&&S.res[S.cur].undo.length);
+function heal(r,cx,cy,rad){const o=Math.ceil(rad*1.35),x0=Math.max(0,cx-o|0),y0=Math.max(0,cy-o|0),w=Math.min(r.w,cx+o+1|0)-x0,h=Math.min(r.h,cy+o+1|0)-y0;if(w<3||h<3)return;const x=r.edit.getContext('2d',{willReadFrequently:true}),D=x.getImageData(x0,y0,w,h),d=D.data,ring=[];
+ for(let i=0;i<48;i++){const t=i/48*6.2832,s=[0,0,0];let n=0;for(let k=1.02;k<1.3;k+=.09){const X=Math.round(cx+Math.cos(t)*rad*k)-x0,Y=Math.round(cy+Math.sin(t)*rad*k)-y0;if(X<0||Y<0||X>=w||Y>=h)continue;const q=(Y*w+X)*4;s[0]+=d[q];s[1]+=d[q+1];s[2]+=d[q+2];n++}if(n)ring.push([cx+Math.cos(t)*rad*1.12-x0,cy+Math.sin(t)*rad*1.12-y0,s[0]/n,s[1]/n,s[2]/n])}
+ if(!ring.length)return;for(let Y=0;Y<h;Y++)for(let X=0;X<w;X++){const e=Math.hypot(X+x0-cx,Y+y0-cy)/rad;if(e>1)continue;let a=0,b=0,c=0,W=0;for(const p of ring){const u=1/((p[0]-X)**2+(p[1]-Y)**2+1);a+=p[2]*u;b+=p[3]*u;c+=p[4]*u;W+=u}const q=(Y*w+X)*4,k=e<.75?1:1-(e-.75)/.25,n=(Math.random()-.5)*4;d[q]+=(a/W+n-d[q])*k;d[q+1]+=(b/W+n-d[q+1])*k;d[q+2]+=(c/W+n-d[q+2])*k}x.putImageData(D,x0,y0)}
+const st=$('stage');let drag=null;
+const src=e=>{const b=st.getBoundingClientRect(),r=S.res[S.cur],p=place(r,b.width,b.height);return[(e.clientX-b.left-p.x)/p.s,(e.clientY-b.top-p.y)/p.s,br()/2/p.s*(S.mag?1.6:1)]};
+const ring=e=>{const on=S.tool!='move'&&e.type!='pointerleave';$('ring').hidden=!on;if(on)Object.assign($('ring').style,{left:e.clientX+'px',top:e.clientY+'px',width:br()*(S.mag?1.6:1)+'px',height:br()*(S.mag?1.6:1)+'px'})};
+st.onpointerdown=e=>{if(e.button)return;st.setPointerCapture(e.pointerId);const r=S.res[S.cur];if(S.tool!='move'){const c=S.tool=='heal'?mk(r.w,r.h):r.edit;if(S.tool=='heal')c.getContext('2d').drawImage(r.edit,0,0);let m=null;if(r.mask){m=mk(r.mask.width,r.mask.height);m.getContext('2d').drawImage(r.mask,0,0)}r.undo.push({c,m});if(r.undo.length>8)r.undo.shift();drag={l:src(e)};S.tool=='heal'?heal(r,...drag.l):paint(r,drag.l)}else drag={x:e.clientX,y:e.clientY,sx:S.x,sy:S.y}};
+st.onpointermove=e=>{ring(e);if(!drag)return;if(S.tool!='move'){const p=src(e),n=Math.hypot(p[0]-drag.l[0],p[1]-drag.l[1]);if(S.tool=='hair'){for(let i=1,c=Math.ceil(n/(p[2]*.35));i<=c;i++)paint(S.res[S.cur],[drag.l[0]+(p[0]-drag.l[0])*i/c,drag.l[1]+(p[1]-drag.l[1])*i/c,p[2]]);drag.l=p}else if(n>p[2]*.6){heal(S.res[S.cur],...p);drag.l=p}}else{const b=st.getBoundingClientRect();S.x=drag.sx+(e.clientX-drag.x)/b.width;S.y=drag.sy+(e.clientY-drag.y)/b.height;draw()}};
+st.onpointerup=st.onpointercancel=()=>{if(drag&&S.tool!='move'){const r=S.res[S.cur];if(S.tool=='heal')matte(r);else r.mver=++S.mver;undoBtn();draw()}drag=null};st.onpointerleave=ring;
+st.addEventListener('wheel',e=>{if(S.tool!='move'||S.mag)return;e.preventDefault();$('zoom').value=+$('zoom').value-Math.sign(e.deltaY)*5;info();draw()},{passive:false});
+$('undo').onclick=()=>{const r=S.res[S.cur];const u=r.undo.pop();r.edit=u.c;r.mask=u.m;r.mver=++S.mver;matte(r);undoBtn();draw()};
+
+/* files */
+function crc(a){let c=~0;for(const b of a){c^=b;for(let k=0;k<8;k++)c=c>>>1^(c&1?0xEDB88320:0)}return~c>>>0}
+function png(buf,dpi){const a=new Uint8Array(buf),k=new Uint8Array(21),v=new DataView(k.buffer),m=Math.round(dpi/.0254);v.setUint32(0,9);k.set([112,72,89,115],4);v.setUint32(8,m);v.setUint32(12,m);k[16]=1;v.setUint32(17,crc(k.subarray(4,17)));return new Blob([a.subarray(0,33),k,a.subarray(33)],{type:'image/png'})}
+function bmp(c,dpi){const W=c.width,H=c.height,s=W+3&~3,n=1078+s*H,a=new Uint8Array(n),v=new DataView(a.buffer),d=c.getContext('2d').getImageData(0,0,W,H).data,m=Math.round(dpi/.0254);a[0]=66;a[1]=77;[[2,n],[10,1078],[14,40],[18,W],[22,H],[34,s*H],[38,m],[42,m],[46,256]].forEach(([o,x])=>v.setUint32(o,x,true));v.setUint16(26,1,true);v.setUint16(28,8,true);for(let i=0;i<256;i++)a.fill(i,54+i*4,57+i*4);for(let y=0;y<H;y++)for(let x=0,p=1078+(H-1-y)*s,q=y*W*4;x<W;x++,q+=4)a[p+x]=d[q];return new Blob([a],{type:'image/bmp'})}
+$('save').onclick=()=>{if(S.file){const f=S.file;S.file=null;$('save').textContent='Download for etching';navigator.share({files:[f]}).then(()=>say('Saved or shared '+f.name+'.')).catch(()=>{});return}$('save').disabled=true;$('save').textContent='Preparing file';setTimeout(async()=>{try{const o=outPx(),c=finish(compose(S.res[S.cur],o.w,o.h)),f=$('fmt').value,b=f=='bmp'?bmp(c,o.dpi):png(await(await new Promise((r,j)=>c.toBlob(b=>b?r(b):j(Error('That size is too large. Lower the DPI.'))))).arrayBuffer(),o.dpi),name=`etch_${$('w').value}x${$('h').value}${$('unit').value}.${f}`,file=new File([b],name,{type:b.type}),a=document.createElement('a');if(phone()&&navigator.canShare?.({files:[file]})){try{await navigator.share({files:[file]});say('Saved or shared '+name+'.')}catch(e){if(e.name!='AbortError'){S.file=file;say('The file is ready. Tap the button again to save it.')}}$('save').disabled=false;$('save').textContent=S.file?'Save to phone':'Download for etching';return}a.href=URL.createObjectURL(b);a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),9e3);say('Downloaded '+a.download+'.')}catch(e){say(e.message,1)}$('save').disabled=false;$('save').textContent='Download for etching'},40)};
+addEventListener('beforeunload',e=>{if(S.res.length)e.preventDefault()});document.fonts?.ready.then(draw);dims();$('tabs').onclick=e=>{const b=e.target.closest('button');if(b)tab(b.dataset.v)};press('tabs','photo');for(const[k,n]of[['style','etchStyle'],['hair','etchHair']])try{const u=localStorage[n];if(u)load(u).then(i=>{S[k]={url:u,b64:u.split(',')[1],ar:i.width/i.height};thumbs()}).catch(()=>{})}catch{}
+</script></body></html>
